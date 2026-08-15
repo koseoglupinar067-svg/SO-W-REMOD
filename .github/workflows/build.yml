@@ -22,58 +22,15 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-          cache: ''
 
-      - name: Find Gradle project
+      - name: Build Debug APK
         run: |
-          set -e
-
-          GRADLEW="$(find . -type f -name 'gradlew' -print -quit)"
-
-          if [ -z "$GRADLEW" ]; then
-            echo "gradlew not found."
-            exit 1
-          fi
-
-          PROJECT_DIR="$(dirname "$GRADLEW")"
-
-          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-          echo "Project: $PROJECT_DIR"
-
-      - name: Prepare Gradle
-        working-directory: ${{ env.PROJECT_DIR }}
-        run: |
-          chmod +x ./gradlew
-          ./gradlew --version
-
-      - name: Build APK
-        working-directory: ${{ env.PROJECT_DIR }}
-        run: |
-          ./gradlew :app:assembleDebug \
-            --no-daemon \
-            --stacktrace
-
-      - name: Find APK
-        run: |
-          set -e
-
-          APK="$(find . -type f \
-            -path '*/build/outputs/apk/debug/*.apk' \
-            -print -quit)"
-
-          if [ -z "$APK" ]; then
-            echo "APK not found."
-            exit 1
-          fi
-
-          echo "APK: $APK"
-
-          mkdir -p output
-          cp "$APK" output/WClient-26.0.apk
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: WClient-26.0
-          path: output/WClient-26.0.apk
+          name: WClient-APK
+          path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
